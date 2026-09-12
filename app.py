@@ -14,7 +14,7 @@ from google.genai import types
 # Streamlit + Gemini 2.5 Flash
 # ---------------------------------------------------------
 
-MODEL_NAME = "gemini-2.5-flash"
+MODEL_NAME = "gemini-3.5-flash"
 MAX_FILE_MB = 20
 ALLOWED_TYPES = ["pdf", "docx", "txt"]
 
