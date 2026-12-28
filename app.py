@@ -1,4 +1,3 @@
-import io
 import json
 import os
 import re
@@ -11,10 +10,10 @@ from google.genai import types
 
 # ---------------------------------------------------------
 # Resume ATS Analyzer
-# Streamlit + Gemini 2.5 Flash
+# Streamlit + Gemini 3.8 Flash
 # ---------------------------------------------------------
 
-MODEL_NAME = "gemini-3.5-flash"
+MODEL_NAME = "gemini-3.8-flash"
 MAX_FILE_MB = 20
 ALLOWED_TYPES = ["pdf", "docx", "txt"]
 
@@ -27,19 +26,25 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .score-card {
-        padding: 1.25rem;
-        border-radius: 14px;
-        border: 1px solid rgba(128,128,128,.25);
-        text-align: center;
-        background: rgba(128,128,128,.06);
-    }
-    .score {
-        font-size: 3rem;
-        font-weight: 800;
-        line-height: 1;
-    }
-    .muted { color: #777; }
+    .stApp { background: radial-gradient(ellipse at 8% 0%, rgba(93,87,235,.11), transparent 31rem), radial-gradient(ellipse at 98% 22%, rgba(34,197,170,.10), transparent 28rem), #f7f8fc; }
+    .block-container { max-width:1180px; padding-top:2rem; padding-bottom:4rem; }
+    .hero-shell { position:relative; overflow:hidden; padding:clamp(1.4rem,4vw,3rem); border-radius:28px; color:#f8faff; background:linear-gradient(125deg,#11172e,#252d58 58%,#36418b); box-shadow:0 22px 60px rgba(25,32,74,.18); margin-bottom:1.4rem; }
+    .hero-shell:after { content:""; position:absolute; width:280px; height:280px; right:-70px; top:-115px; border:1px solid rgba(255,255,255,.16); border-radius:50%; box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025); animation:orbit 12s ease-in-out infinite alternate; }
+    @keyframes orbit { to { transform:translate(-18px,24px) rotate(12deg); } }
+    .hero-kicker { color:#a9b8ff; font-size:.76rem; text-transform:uppercase; letter-spacing:.17em; font-weight:750; }
+    .hero-shell h1 { color:white; font-size:clamp(2.1rem,6vw,3.55rem); line-height:1.04; margin:.7rem 0; }
+    .hero-shell p { color:#d6dcf4; max-width:690px; font-size:1.05rem; }
+    .hero-pills { display:flex; flex-wrap:wrap; gap:.55rem; margin-top:1.25rem; }
+    .hero-pill { border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08); border-radius:99px; padding:.42rem .75rem; font-size:.83rem; }
+    .score-card { padding:1.5rem; border-radius:22px; border:1px solid rgba(90,102,160,.16); text-align:center; background:linear-gradient(150deg,#fff,#f5f6ff); box-shadow:0 12px 32px rgba(33,40,84,.07); transition:transform .2s ease,box-shadow .2s ease; }
+    .score-card:hover { transform:translateY(-3px); box-shadow:0 18px 38px rgba(33,40,84,.12); }
+    .score { font-size:clamp(2.6rem,6vw,3.6rem); font-weight:850; line-height:1.08; letter-spacing:-.06em; color:#28377f; }
+    .muted { color:#66708a; font-weight:650; }
+    div[data-testid="stMetric"] { border:1px solid rgba(90,102,160,.13); padding:1rem; border-radius:16px; background:white; box-shadow:0 8px 24px rgba(33,40,84,.05); }
+    div[data-testid="stExpander"] { border-radius:14px; border-color:rgba(90,102,160,.16); background:rgba(255,255,255,.78); }
+    div[data-testid="stFileUploader"] { border:1px dashed #929bd1; border-radius:18px; background:rgba(255,255,255,.78); padding:.35rem; }
+    @media (max-width:640px) { .block-container { padding-left:1rem; padding-right:1rem; padding-top:1rem; } .hero-shell { border-radius:20px; } div[data-testid="stMetric"] { padding:.75rem; } }
+    @media (prefers-reduced-motion:reduce) { *,*:before,*:after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
     </style>
     """,
     unsafe_allow_html=True,
@@ -79,6 +84,8 @@ def clean_json_text(text: str) -> str:
 
 def normalize_result(data: dict) -> dict:
     """Validate/normalize Gemini's result so the UI never crashes on missing fields."""
+    if not isinstance(data, dict):
+        raise RuntimeError("Gemini returned an unexpected result format. Please try again.")
     score = data.get("ats_score", 0)
     try:
         score = max(0, min(100, int(float(score))))
@@ -268,7 +275,7 @@ def render_score(score: int):
 st.title("📄 Resume ATS Analyzer")
 st.write(
     "Upload a resume to get an estimated ATS score, strengths, missing keywords, "
-    "formatting checks, and actionable improvements powered by Gemini 2.5 Flash."
+    "formatting checks, and actionable improvements powered by Gemini 3.8 Flash."
 )
 
 with st.sidebar:
@@ -305,7 +312,7 @@ analyze_clicked = st.button(
 )
 
 if analyze_clicked and uploaded_file is not None:
-    with st.spinner("Analyzing your resume with Gemini 2.5 Flash..."):
+    with st.spinner("Analyzing your resume with Gemini 3.8 Flash..."):
         try:
             result = analyze_resume(uploaded_file, job_description)
             st.session_state["analysis"] = result
