@@ -228,14 +228,21 @@ Important:
 
     try:
         gemini_file = client.files.upload(file=tmp_path)
-        response = client.models.generate_content(
-            model=MODEL_NAME,
-            contents=[gemini_file, prompt],
-            config=types.GenerateContentConfig(
-                temperature=0.2,
-                response_mime_type="application/json",
-            ),
-        )
+        try:
+            response = client.models.generate_content(
+                model=MODEL_NAME,
+                contents=[gemini_file, prompt],
+                config=types.GenerateContentConfig(
+                    temperature=0.2,
+                    response_mime_type="application/json",
+                ),
+            )
+        finally:
+            if gemini_file and gemini_file.name:
+                try:
+                    client.files.delete(name=gemini_file.name)
+                except Exception:
+                    pass
     finally:
         try:
             os.remove(tmp_path)
@@ -317,8 +324,11 @@ if analyze_clicked and uploaded_file is not None:
             result = analyze_resume(uploaded_file, job_description)
             st.session_state["analysis"] = result
             st.session_state["filename"] = uploaded_file.name
-        except Exception as exc:
+        except ValueError as exc:
             st.error(str(exc))
+            st.stop()
+        except Exception:
+            st.error("The analysis could not be completed. Check your API key and connection, then try again.")
             st.stop()
 
 result = st.session_state.get("analysis")
