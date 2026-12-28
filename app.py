@@ -279,11 +279,18 @@ def render_score(score: int):
 # UI
 # ---------------------------------------------------------
 
-st.title("📄 Resume ATS Analyzer")
-st.write(
-    "Upload a resume to get an estimated ATS score, strengths, missing keywords, "
-    "formatting checks, and actionable improvements powered by Gemini 3.8 Flash."
+st.markdown(
+    """
+    <section class="hero-shell">
+      <div class="hero-kicker">Career clarity, built in</div>
+      <h1>Make your resume<br>ready for the next role.</h1>
+      <p>Get a focused ATS-readiness estimate, clear strengths, and practical edits grounded in your resume and target job description.</p>
+      <div class="hero-pills"><span class="hero-pill">Resume-first analysis</span><span class="hero-pill">Role-aware keywords</span><span class="hero-pill">Actionable feedback</span></div>
+    </section>
+    """,
+    unsafe_allow_html=True,
 )
+st.caption("AI-generated guidance only. Your score is an estimate and is not an employer ATS result.")
 
 with st.sidebar:
     st.header("Settings")
@@ -310,6 +317,12 @@ job_description = st.text_area(
         "keyword analysis. Leave empty for a general ATS review."
     ),
 )
+
+input_signature = (uploaded_file.name if uploaded_file else None, hash(uploaded_file.getvalue()) if uploaded_file else None, job_description)
+if st.session_state.get("input_signature") != input_signature:
+    st.session_state.pop("analysis", None)
+    st.session_state.pop("filename", None)
+    st.session_state["input_signature"] = input_signature
 
 analyze_clicked = st.button(
     "Analyze Resume",
